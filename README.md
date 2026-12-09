@@ -175,13 +175,25 @@ It solves a common problem: managers often have no real-time view of piece count
 
 ## 📁 Project Structure
 
-Suggested layout:
-
 ```
 smart-production-counter/
-├── firmware/        # ESP32 code
-├── dashboard/       # Web dashboard
-└── docs/            # Wiring, testing and user guides
+├── firmware/              # ESP32 code (planned)
+├── dashboard/             # Web dashboard (planned)
+├── hardware/
+│   ├── bill-of-materials.md
+│   └── wiring.md
+├── docs/
+│   ├── architecture.md
+│   ├── mqtt-topics.md
+│   ├── testing-plan.md
+│   ├── installation-safety.md
+│   ├── user-guide.md
+│   └── roadmap.md
+├── .github/               # Issue and PR templates
+├── README.md
+├── LICENSE
+├── CHANGELOG.md
+└── .gitignore / .gitattributes / .editorconfig
 ```
 
 ---
@@ -195,9 +207,14 @@ smart-production-counter/
 
 ## 📚 Documentation
 
-- Wiring guide: `docs/` (to be completed)
-- Testing plan: `docs/` (to be completed)
-- User guide: `docs/` (to be completed)
+- Wiring: `hardware/wiring.md`
+- Bill of materials: `hardware/bill-of-materials.md`
+- Architecture: `docs/architecture.md`
+- MQTT topics: `docs/mqtt-topics.md`
+- Testing plan: `docs/testing-plan.md`
+- Installation and safety: `docs/installation-safety.md`
+- User guide: `docs/user-guide.md`
+- Roadmap: `docs/roadmap.md`
 
 ### Scope
 This is **not a full OEE system**. It is a core for monitoring production and downtime.
