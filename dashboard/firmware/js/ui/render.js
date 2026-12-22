@@ -51,45 +51,67 @@ export function renderEvents(events) {
   }));
 }
 
+const CHART_PERIODS = [
+  { title: 'Production per hour', unit: 60 * 60 * 1000, count: 24, label: 'hourly production over the last 24 hours' },
+  { title: 'Production per day', unit: 24 * 60 * 60 * 1000, count: 7, label: 'daily production over the last 7 days' },
+  { title: 'Production per week', unit: 7 * 24 * 60 * 60 * 1000, count: 4, label: 'weekly production over the last 4 weeks' }
+];
 const SPAN = 30 * 60000;
-export function renderChart(history) {
-  const svg = $('chart'), end = Date.now();
-  const pts = history.filter(h => end - h.receivedAt <= SPAN);
-  renderTimeline(pts, end);
-  const rated = pts.filter(p => p.rate_ppm !== null);
-  const W = svg.clientWidth || 600, H = 240, L = 30;
-  const max = Math.ceil(Math.max(10, ...rated.map(p => p.rate_ppm)) * 1.2 / 4) * 4;
-  const x = t => L + (1 - (end - t) / SPAN) * (W - L - 4), y = v => H - 22 - v / max * (H - 32);
+export function renderChart(history, period = 0, telemetry = []) {
+  const svg = $('chart'), config = CHART_PERIODS[period], now = Date.now();
+  renderTimeline(telemetry, now);
+  const end = Math.floor(now / config.unit) * config.unit;
+  const first = end - (config.count - 1) * config.unit;
+  const totals = Array(config.count).fill(null);
+  for (const bucket of history) {
+    const index = Math.floor((bucket.start - first) / config.unit);
+    if (index >= 0 && index < config.count) totals[index] = (totals[index] ?? 0) + bucket.count;
+  }
+  set('chartTitle', config.title);
+  svg.setAttribute('aria-label', config.label);
+  document.querySelectorAll('.chart-period').forEach(button => {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.period) === period));
+  });
+  const W = svg.clientWidth || 600, H = 240, L = 42, R = 10, T = 12, B = 38;
+  const maxValue = Math.max(1, ...totals.filter(Number.isFinite));
+  const max = Math.ceil(maxValue / 4) * 4 || 1;
+  const y = v => H - B - v / max * (H - T - B);
+  const slot = (W - L - R) / config.count;
+  const nodes = [];
   const el = (tag, attrs, text) => {
     const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     if (text !== undefined) n.textContent = text;
     return n;
   };
-  const nodes = [0, 1, 2, 3, 4].flatMap(i => {
-    const v = max * i / 4;
-    return [el('line', { x1: L, x2: W, y1: y(v), y2: y(v), class: 'grid' }), el('text', { x: 0, y: y(v) + 4 }, v)];
-  });
-  [30, 20, 10, 0].forEach(m => nodes.push(el('text', { x: x(end - m * 60000), y: H - 4,
-    'text-anchor': m === 30 ? 'start' : m ? 'middle' : 'end' }, m ? `${m} min ago` : 'now')));
-  if (rated.length) {
-    const path = rated.map(p => `${x(p.receivedAt)},${y(p.rate_ppm)}`).join(' ');
-    nodes.push(el('polygon', { points: `${x(rated[0].receivedAt)},${y(0)} ${path} ${x(rated.at(-1).receivedAt)},${y(0)}`, class: 'area' }),
-      el('polyline', { points: path, class: 'trace' }));
-    for (const p of rated) {
-      const c = el('circle', { cx: x(p.receivedAt), cy: y(p.rate_ppm), r: 4 });
-      c.append(el('title', {}, `${clock(p.receivedAt)}: ${p.rate_ppm.toFixed(1)} pcs/min`));
-      nodes.push(c);
+  for (let i = 0; i <= 4; i++) {
+    const value = max * i / 4;
+    nodes.push(el('line', { x1: L, x2: W - R, y1: y(value), y2: y(value), class: 'grid' }),
+      el('text', { x: L - 8, y: y(value) + 4, 'text-anchor': 'end' }, Math.round(value).toLocaleString('en-US')));
+  }
+  for (let i = 0; i < config.count; i++) {
+    const total = totals[i], x = L + i * slot;
+    if (total !== null) {
+      const bar = el('rect', { x: x + slot * .15, y: y(total), width: Math.max(1, slot * .7),
+        height: Math.max(1, H - B - y(total)), rx: 3, class: 'production-bar' });
+      bar.append(el('title', {}, `${total.toLocaleString('en-US')} pieces`));
+      nodes.push(bar);
     }
+    const timestamp = first + i * config.unit;
+    const date = new Date(timestamp);
+    const label = period === 0
+      ? date.toLocaleTimeString('en-GB', { hour: '2-digit' })
+      : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const showLabel = config.count <= 7 || i % (config.count === 24 ? 3 : 1) === 0;
+    if (showLabel) nodes.push(el('text', { x: x + slot / 2, y: H - 12, 'text-anchor': 'middle' }, label));
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.replaceChildren(...nodes);
 }
 
-// One block per run of the same state; gaps over 15 s stay empty.
 function renderTimeline(pts, end) {
   const runs = [];
-  for (const p of pts) {
+  for (const p of pts.filter(h => end - h.receivedAt <= SPAN)) {
     const last = runs.at(-1), joined = last && p.receivedAt - last.to <= 15000;
     if (joined) last.to = p.receivedAt;
     if (!joined || last.state !== p.state) runs.push({ state: p.state, from: p.receivedAt, to: p.receivedAt });
@@ -103,3 +125,4 @@ function renderTimeline(pts, end) {
     return b;
   }));
 }
+

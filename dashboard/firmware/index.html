@@ -13,6 +13,13 @@
   <div><h1>Smart Production Counter</h1><p>Gestell · Line <span id="line"></span></p></div>
   <div class="tools">
     <span class="chip" id="mode"></span><span class="chip">Broker <b id="broker"></b></span><span class="chip">Device <b id="device"></b></span>
+    <button id="notifications" class="notification-button" type="button" aria-label="Notifications" title="Notifications" aria-haspopup="dialog" aria-controls="notificationsDialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"></path>
+        <path d="M10 20a2 2 0 0 0 4 0M3 5 2 4m19 1 1-1"></path>
+      </svg>
+      <span id="notificationCount" class="notification-count" hidden></span>
+    </button>
     <button id="theme"></button><button id="settings">Settings</button>
   </div>
 </header>
@@ -29,13 +36,40 @@
   <section class="target" id="targetCard"><h2>Daily target</h2>
     <div id="ring"><b id="pct"></b></div>
     <output id="ratio"></output><p><b id="remaining"></b> pieces remaining</p></section>
-  <section class="trend"><h2>Production rate, last 30 minutes</h2><svg id="chart" role="img" aria-label="Production rate trend"></svg></section>
+  <section class="trend" aria-labelledby="chartTitle">
+    <div class="trend-header"><h2 id="chartTitle">Production per hour</h2>
+      <div class="chart-controls">
+        <button id="chartPrev" type="button" aria-label="Previous chart period">‹</button>
+        <div class="chart-periods" aria-label="Production chart period">
+          <button type="button" class="chart-period" data-period="0" aria-pressed="true">Hourly</button>
+          <button type="button" class="chart-period" data-period="1" aria-pressed="false">Daily</button>
+          <button type="button" class="chart-period" data-period="2" aria-pressed="false">Weekly</button>
+        </div>
+        <button id="chartNext" type="button" aria-label="Next chart period">›</button>
+      </div>
+    </div>
+    <svg id="chart" role="img" aria-label="Hourly production over the last 24 hours"></svg>
+    <p class="chart-note">History accumulates while this dashboard session is open. Reloading clears it.</p>
+  </section>
   <section class="line"><h2>Machine state, last 30 minutes</h2><div id="timeline"></div>
     <p class="legend"><span class="RUNNING">Running</span><span class="STOPPED">Stopped</span><span class="WAITING">Waiting</span></p></section>
-  <section class="feed"><h2>Events</h2><ol id="events"></ol></section>
+  <section class="feed"><h2>Events</h2><ol id="events" tabindex="0" aria-label="Recent events"></ol></section>
 </main>
 <footer id="bad"></footer>
-<div id="toast" role="status" hidden></div>
+<div id="toast" role="group" aria-label="Notification" hidden>
+  <span id="toastIcon" class="toast-icon" aria-hidden="true"></span>
+  <div class="toast-copy"><strong id="toastTitle"></strong><span id="toastMessage"></span></div>
+  <button id="dismissToast" type="button" aria-label="Dismiss notification">×</button>
+</div>
+<span id="toastLive" class="sr-only" role="status" aria-live="polite"></span>
+
+<dialog id="notificationsDialog" class="inbox-dialog" aria-labelledby="inboxTitle">
+  <div class="inbox-header"><div><h2 id="inboxTitle">Notifications</h2><p id="inboxSummary"></p></div><button type="button" data-close>Close</button></div>
+  <div class="inbox-actions"><button type="button" id="markAllRead">Mark all read</button><button type="button" id="clearReadNotifications">Clear read</button></div>
+  <p id="notificationsEmpty" class="inbox-empty" hidden>No notifications yet.</p>
+  <ol id="notificationList" aria-label="Notification history"></ol>
+  <p class="inbox-note">Notifications are kept for this dashboard session only.</p>
+</dialog>
 
 <dialog id="shiftDialog">
   <h2>New shift</h2><p id="shiftText"></p><p class="error" id="shiftWarn"></p>

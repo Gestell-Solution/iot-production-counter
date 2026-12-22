@@ -8,6 +8,8 @@ Zero-build HTML, CSS and ES modules.
 
 It starts in **Demo simulator** mode. Opening `index.html` directly from disk does not work (ES modules need HTTP).
 
+The production chart has hourly, daily, and weekly views. Its history is collected only while the page is open and is cleared on reload; it is not a substitute for the planned database-backed history.
+
 ## Real broker
 Mosquitto needs a WebSocket listener:
 

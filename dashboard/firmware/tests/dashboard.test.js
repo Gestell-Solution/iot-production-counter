@@ -37,3 +37,33 @@ test('UT-05 bounded buffers and staleness', () => {
   s.setStatus('offline');
   assert.equal(availability(s.get()), 'OFFLINE');
 });
+test('production history counts observed lifetime-count increases by five-minute bucket', () => {
+  const s = createStore();
+  s.addTelemetry({ total_count: 10, receivedAt: 1 });
+  s.addTelemetry({ total_count: 13, receivedAt: 2 });
+  s.addTelemetry({ total_count: 2, receivedAt: 300001 });
+  s.addTelemetry({ total_count: 5, receivedAt: 300002 });
+  assert.deepEqual(s.get().production, [
+    { start: 0, count: 3 },
+    { start: 300000, count: 3 }
+  ]);
+  s.reset();
+  assert.deepEqual(s.get().production, []);
+});
+test('notification inbox tracks read state, clears read items, and survives adapter reset', () => {
+  const s = createStore();
+  s.addNotification({ message: 'Machine stopped', tone: 'warning', receivedAt: 1 });
+  s.addNotification({ message: 'Target achieved', tone: 'success', receivedAt: 2 });
+  const [first, second] = s.get().notifications;
+  s.markNotificationRead(first.id);
+  s.reset();
+  assert.equal(s.get().notifications.length, 2);
+  assert.equal(s.get().notifications[0].read, true);
+  s.clearReadNotifications();
+  assert.deepEqual(s.get().notifications.map(n => n.id), [second.id]);
+  s.markAllNotificationsRead();
+  assert.equal(s.get().notifications[0].read, true);
+  for (let i = 0; i < 105; i++) s.addNotification({ message: `Notice ${i}`, tone: 'info', receivedAt: i });
+  assert.equal(s.get().notifications.length, 100);
+  assert.equal(s.get().notifications.at(-1).message, 'Notice 104');
+});
