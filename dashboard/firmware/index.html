@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Production Counter | Gestell</title>
+<link rel="icon" href="assets/gestell-mark.png">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+<header>
+  <i class="mark" role="img" aria-label="Gestell"></i>
+  <div><h1>Smart Production Counter</h1><p>Gestell · Line <span id="line"></span></p></div>
+  <div class="tools">
+    <span class="chip" id="mode"></span><span class="chip">Broker <b id="broker"></b></span><span class="chip">Device <b id="device"></b></span>
+    <button id="theme"></button><button id="settings">Settings</button>
+  </div>
+</header>
+<div id="banner" role="alert" hidden></div>
+<main>
+  <section class="status">
+    <i class="lamp"></i><div><strong id="state" role="status"></strong><p id="age"></p></div>
+    <div class="actions"><button id="setTarget">Set target</button><button id="newShift" class="primary">New shift</button></div>
+  </section>
+  <section class="kpi"><h2>Shift count</h2><output id="shift_count"></output><p>Today <b id="today_count"></b> · Lifetime <b id="total_count"></b></p></section>
+  <section class="kpi"><h2>Production rate</h2><div><output id="rate"></output> <small>pcs/min</small></div><p><b id="last_hour"></b> pieces in the last hour</p></section>
+  <section class="kpi"><h2>Runtime</h2><output id="runtime"></output><p id="active"></p></section>
+  <section class="kpi"><h2>Downtime</h2><output id="downtime"></output><p><b id="stops"></b> stops this shift</p></section>
+  <section class="target" id="targetCard"><h2>Daily target</h2>
+    <div id="ring"><b id="pct"></b></div>
+    <output id="ratio"></output><p><b id="remaining"></b> pieces remaining</p></section>
+  <section class="trend"><h2>Production rate, last 30 minutes</h2><svg id="chart" role="img" aria-label="Production rate trend"></svg></section>
+  <section class="line"><h2>Machine state, last 30 minutes</h2><div id="timeline"></div>
+    <p class="legend"><span class="RUNNING">Running</span><span class="STOPPED">Stopped</span><span class="WAITING">Waiting</span></p></section>
+  <section class="feed"><h2>Events</h2><ol id="events"></ol></section>
+</main>
+<footer id="bad"></footer>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="shiftDialog">
+  <h2>New shift</h2><p id="shiftText"></p><p class="error" id="shiftWarn"></p>
+  <menu><button data-close>Cancel</button><button id="confirmShift" class="primary">Confirm new shift</button></menu>
+</dialog>
+<dialog id="targetDialog">
+  <form id="targetForm" novalidate><h2>Set daily target</h2>
+    <label>Pieces per day<input id="targetInput" inputmode="numeric" autocomplete="off"></label>
+    <p class="error" id="targetError"></p>
+    <menu><button type="button" data-close>Cancel</button><button class="primary">Save target</button></menu></form>
+</dialog>
+<dialog id="settingsDialog">
+  <form id="settingsForm" novalidate><h2>Connection settings</h2>
+    <label>Mode<select name="mode"><option value="sim">Demo simulator</option><option value="mqtt">MQTT WebSocket</option></select></label>
+    <label>Broker WebSocket URL<input name="url"></label>
+    <label>Username (optional)<input name="username" autocomplete="off"></label>
+    <label>Password (optional, saved in this browser)<input name="password" type="password" autocomplete="off"></label>
+    <label>Base topic<input name="topic"></label>
+    <p class="error" id="settingsError"></p>
+    <menu><button type="button" id="defaults">Reset to defaults</button><button type="button" data-close>Cancel</button><button class="primary">Save and reconnect</button></menu></form>
+</dialog>
+<script>if (location.protocol === "file:") { const b = document.getElementById("banner"); b.textContent = "This page cannot run from a file. Start it with start.bat (Windows) or: python3 -m http.server 8000, then open http://localhost:8000"; b.hidden = false; }</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -18,6 +18,7 @@
 
 - [Overview](#-overview)
 - [Current Status](#-current-status)
+- [Requirements & Specifications (REQ)](#-requirements--specifications-req)
 - [UI Features & Layout](#-ui-features--layout)
 - [Deployment Options](#-deployment-options)
 - [MQTT Data Contract](#-mqtt-data-contract)
@@ -33,8 +34,20 @@ The **Dashboard** gives production supervisors and factory managers a live view 
 
 ## 📌 Current Status
 
-- **Implementation:** Planned (this folder currently contains documentation only; no HTML/JS/Node-RED source files have been committed yet).
-- **Contract Defined:** Topics, telemetry fields, and remote commands are specified in [../docs/mqtt-topics.md](../docs/mqtt-topics.md).
+- **Implementation:** Planned (requirements specifications defined in [`docs/`](./docs/); web application source code to be built next).
+- **Contract Defined:** Topics, telemetry fields, and remote commands are specified in [../docs/mqtt-topics.md](../docs/mqtt-topics.md) and [docs/REQ-03-DATA-CONTRACT.md](./docs/REQ-03-DATA-CONTRACT.md).
+
+---
+
+## 📚 Requirements & Specifications (REQ)
+
+| Document | Scope | Purpose |
+| :--- | :--- | :--- |
+| [REQ-01-PRD.md](./docs/REQ-01-PRD.md) | Product Requirements | Vision, personas, Phase 1 vs Phase 2 scope, `FR-*` and `NFR-*` requirements |
+| [REQ-02-ARCHITECTURE.md](./docs/REQ-02-ARCHITECTURE.md) | System Architecture | Deployment options, transport adapter design, LWT/stale state, security & stack |
+| [REQ-03-DATA-CONTRACT.md](./docs/REQ-03-DATA-CONTRACT.md) | MQTT & Data Contract | Topic patterns, 13-field `telemetry` JSON, `event`, `status` (LWT), and `cmd` schemas |
+| [REQ-04-UI-UX-SPEC.md](./docs/REQ-04-UI-UX-SPEC.md) | UI/UX & Wireframes | Screen wireframe, KPI card rules, status colors, modals, and responsive breakpoints |
+| [REQ-05-TEST-ACCEPTANCE.md](./docs/REQ-05-TEST-ACCEPTANCE.md) | Verification & Acceptance | Unit, MQTT E2E, failure-mode tests, and Phase 1 Definition of Done |
 
 ---
 

@@ -2,28 +2,18 @@
 
 <div align="center">
 
-![Status](https://img.shields.io/badge/Status-In_Progress-blue)
-![Platform](https://img.shields.io/badge/Platform-ESP32%20%7C%20ESP--IDF%206.1.1%20%7C%20MQTT-green)
-![License](https://img.shields.io/badge/License-Gestell-orange)
-
-**IoT-Based Production Counting & Machine Downtime Monitoring**
-
-*Developed by Gestell Company - Professional Embedded Solutions*
-
-</div>
-
 ---
 
 ## 📋 Table of Contents
 
 - [Overview](#-overview)
-- [Product & PCB Preview](#-product--pcb-preview)
+- [Product &amp; PCB Preview](#-product--pcb-preview)
 - [System Architecture](#-system-architecture)
 - [Features](#-features)
 - [Hardware Components](#-hardware-components)
 - [Software Components](#-software-components)
 - [Getting Started](#-getting-started)
-- [Project Structure & READMEs](#-project-structure--readmes)
+- [Project Structure &amp; READMEs](#-project-structure--readmes)
 - [Development Team](#-development-team)
 - [Documentation](#-documentation)
 - [License](#-license)
@@ -104,20 +94,24 @@ See [hardware/README.md](./hardware/README.md) for full enclosure, machine insta
 ## ✨ Features
 
 ### 🔢 Production Monitoring
+
 - Live production count (`total_count`, `shift_count`, `today_count`)
 - Production rate (`rate_ppm` over last 60 s and `last_hour` over last 60 min)
 - Target production with completion percentage (`target_pct`)
 
 ### ⏱️ Machine Status & Downtime
+
 - Machine states: **WAITING**, **RUNNING**, or **STOPPED**
 - Idle detection: no pulses for the configured timeout marks the machine **STOPPED**
 - Automatic downtime (`downtime_s`), runtime (`runtime_s`), and stop count (`stops`) per shift
 
 ### 🔔 Operator Alerts
+
 - Buzzer alarms: 3 beeps on stop, 5 beeps when daily target is reached
 - Status LEDs: Green solid (`RUNNING`), Green blinking (`WAITING`), Red solid (`STOPPED`)
 
 ### 🔗 Connectivity
+
 - Wi-Fi STA with auto-reconnect
 - MQTT telemetry (`factory/line-a/telemetry` every 5 s), events (`factory/line-a/event`), LWT status (`factory/line-a/status`), and remote commands (`factory/line-a/cmd`)
 
@@ -125,14 +119,14 @@ See [hardware/README.md](./hardware/README.md) for full enclosure, machine insta
 
 ## 🛠️ Hardware Components
 
-| Component | Specification | Pin |
-| :--- | :--- | :--- |
-| **MCU** | ESP32 (`ESP32-WROOM-32` / DevKit) | — |
-| **Sensor** | IR / Hall / Push button (prototype) or 12–24 V industrial sensor via **PC817 optocoupler** | `GPIO27` (Active LOW) |
-| **Shift Button** | Tactile push button (hold 2 s for new shift) | `GPIO14` (to GND) |
-| **Display** | 0.96" I2C OLED (SSD1306) | `GPIO21` (SDA), `GPIO22` (SCL) |
-| **Buzzer** | Piezo / active buzzer | `GPIO25` (Active HIGH) |
-| **Status LEDs** | Green (`RUN`) + Red (`STOP`) with 220–330 Ω resistors | `GPIO26` (Green), `GPIO33` (Red) |
+| Component              | Specification                                                                                     | Pin                                  |
+| :--------------------- | :------------------------------------------------------------------------------------------------ | :----------------------------------- |
+| **MCU**          | ESP32 (`ESP32-WROOM-32` / DevKit)                                                               | —                                   |
+| **Sensor**       | IR / Hall / Push button (prototype) or 12–24 V industrial sensor via **PC817 optocoupler** | `GPIO27` (Active LOW)              |
+| **Shift Button** | Tactile push button (hold 2 s for new shift)                                                      | `GPIO14` (to GND)                  |
+| **Display**      | 0.96" I2C OLED (SSD1306)                                                                          | `GPIO21` (SDA), `GPIO22` (SCL)   |
+| **Buzzer**       | Piezo / active buzzer                                                                             | `GPIO25` (Active HIGH)             |
+| **Status LEDs**  | Green (`RUN`) + Red (`STOP`) with 220–330 Ω resistors                                       | `GPIO26` (Green), `GPIO33` (Red) |
 
 > ⚠️ Industrial 12–24 V sensors must **never** connect directly to ESP32 pins — always isolate with an optocoupler ([docs/installation-safety.md](./docs/installation-safety.md)).
 
@@ -141,13 +135,16 @@ See [hardware/README.md](./hardware/README.md) for full enclosure, machine insta
 ## 💻 Software Components
 
 ### 1) ESP32 Firmware ([firmware/README.md](./firmware/README.md))
+
 - Built with **ESP-IDF v6.1.1** (`CONFIG_IDF_TARGET="esp32"`) and includes a **QEMU DevContainer**.
 - Layered C architecture: `config` → `mcal` → `hal` → `app` → `main` (currently scaffolded with CMake components, `mcal_types.h`, and `main.c` stub).
 
 ### 2) Web Dashboard ([dashboard/README.md](./dashboard/README.md))
+
 - Planned live monitor for count, rate, state, downtime, target progress, and remote `new_shift` / `set_target` commands.
 
 ### 3) MQTT Broker ([docs/mqtt-topics.md](./docs/mqtt-topics.md))
+
 - Mosquitto (local) or HiveMQ Cloud.
 
 ---
@@ -155,6 +152,7 @@ See [hardware/README.md](./hardware/README.md) for full enclosure, machine insta
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - **ESP-IDF v6.1.1** (or VS Code DevContainer with `espressif/idf` + QEMU)
 - USB cable and a 2.4 GHz Wi-Fi network
 - MQTT broker (Mosquitto or HiveMQ)
@@ -218,14 +216,16 @@ iot-production-counter/
 - **Roadmap:** [docs/roadmap.md](./docs/roadmap.md)
 
 ### Scope
+
 This is **not a full OEE system**. It is a core for monitoring production and downtime.
 
 ### Target Customers
+
 Plastics, packaging, and textile factories, assembly lines, and industrial workshops.
 
 ---
 
 ## 📄 License
 
-**Proprietary Software – All rights reserved by Gestell Company**  
+**Proprietary Software – All rights reserved by Gestell Company**
 For licensing inquiries, contact: `Hisham4Ahmed@gmail.com`
