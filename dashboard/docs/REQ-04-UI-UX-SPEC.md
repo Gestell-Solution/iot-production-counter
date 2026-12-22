@@ -72,10 +72,9 @@ Consistent with the hardware LEDs and OLED in [../../docs/user-guide.md](../../d
 │  └────────────────────┘  └────────────────────┘  └───────────────────┘  │
 │                                                                         │
 │  ┌─────────────────────────────────────┐ ┌───────────────────────────┐  │
-│  │  RATE TREND (LAST 30 MIN)           │ │  LIVE EVENT FEED          │  │
-│  │  35 ┤     ╭─╮                       │ │  14:22:10 ● RUNNING       │  │
-│  │  25 ┤  ╭──╯ ╰──╮   ╭──              │ │  14:19:05 ■ STOPPED       │  │
-│  │  15 ┤──╯       ╰───╯                │ │  14:00:00 ↻ SHIFT_RESET   │  │
+│  │  PRODUCTION  [Hourly] [Daily] [Weekly]│ │  LIVE EVENT FEED         │  │
+│  │  Production by hour / day / week     │ │  14:22:10 ● RUNNING       │  │
+│  │  [‹]        Production chart       [›]│ │  14:19:05 ■ STOPPED       │  │
 │  └─────────────────────────────────────┘ └───────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -93,8 +92,9 @@ Consistent with the hardware LEDs and OLED in [../../docs/user-guide.md](../../d
 | **Runtime Card** | `runtime_s` | Formatted `HH:MM:SS` (e.g., `02:03:40`) plus active percentage of shift (`runtime_s / (runtime_s + downtime_s)`). |
 | **Downtime & Stops Card** | `downtime_s`, `stops` | Formatted `HH:MM:SS` highlighted in amber/red when `downtime_s > 0`, plus `Stops: N`. |
 | **Remote Actions Panel** | Publishes `cmd` | Two explicit actions: **New Shift** (danger/warning outlined button) and **Set Target** (primary action button). Disabled when `OFFLINE` or broker disconnected. |
-| **Session Rate Chart** | `rate_ppm` history | Rolling time-series line/area chart of recent telemetry points (default last 30 min = 360 samples). Hover tooltip shows exact time & rate. |
+| **Production History Carousel** | Differences in `total_count` | One chart box with hourly output across 24 hours, daily output across 7 days, and weekly output across 4 weeks. Switch with period buttons, desktop arrows, or touch swipe. History is session-only and unobserved periods are left blank; a future database will provide persistent history. |
 | **Live Event Feed** | `event` topic | Scrollable reverse-chronological list with color icon, event label, arrival timestamp (`HH:MM:SS`), and optional count snapshot. |
+| **Pop-up Notifications & Inbox** | Events and connection state transitions | Non-blocking, queued in-app notifications for machine stop/recovery, target reached, shift reset, device online/offline, stale telemetry/recovery, and broker disconnect/reconnect. A mailbox-style inbox tracks unread/read items, supports marking all read and clearing read items, and keeps up to 100 entries for the current page session. Do not notify repeatedly while a condition persists. |
 
 ---
 

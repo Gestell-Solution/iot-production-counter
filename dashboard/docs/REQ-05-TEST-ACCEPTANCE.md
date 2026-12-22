@@ -53,13 +53,15 @@ Mapped directly to [../../docs/testing-plan.md](../../docs/testing-plan.md) func
 | Test ID | Scenario | Action | Expected Dashboard Behavior |
 | :--- | :--- | :--- | :--- |
 | **E2E-01** | Initial Power On (`WAITING`) | Device connects, publishes `status: "online"` and telemetry `state: "WAITING"`, `shift_count: 0` | Status badge `ONLINE`, machine pill `WAITING`, counters show `0` |
-| **E2E-02** | Live Counting (`RUNNING`) | 10 sensor pulses occur; telemetry updates every 5 s | `shift_count` increments to `10`, state transitions to `RUNNING`, `MACHINE_RUNNING` appears in Event Feed, rate chart plots data |
+| **E2E-02** | Live Counting (`RUNNING`) | 10 sensor pulses occur; telemetry updates every 5 s | `shift_count` increments to `10`, state transitions to `RUNNING`, `MACHINE_RUNNING` appears in Event Feed, and the production chart records the observed count increase |
 | **E2E-03** | Idle Stoppage (`STOPPED`) | Idle timeout expires on device | State pill turns red `STOPPED`, `stops` increments, `downtime_s` begins climbing, `MACHINE_STOPPED` logged in Event Feed |
 | **E2E-04** | Recovery | Next piece arrives | State returns to `RUNNING`, `downtime_s` freezes, `runtime_s` resumes climbing |
 | **E2E-05** | Remote New Shift | Click **New Shift** → Confirm | Publishes `{"cmd":"new_shift", ...}` to `factory/line-a/cmd`; device resets shift counters and emits `SHIFT_RESET` |
 | **E2E-06** | Remote Set Target | Click **Set Target** → enter `2000` → Save | Publishes `{"cmd":"set_target","value":2000, ...}`; next telemetry reflects `target: 2000` and recalculated `target_pct` |
 | **E2E-07** | Target Reached | `today_count >= target` | `TARGET_REACHED` event appears, target card shows `100%` completed state |
 | **E2E-08** | Hardware Shift Button | Hold `GPIO14` 2 s on device | Dashboard receives `SHIFT_RESET` event and zeroed shift telemetry automatically |
+| **E2E-09** | Pop-up Notifications | Trigger machine stop/recovery, target reached, shift reset, and device/broker connectivity transitions | One non-blocking notification appears per event or transition; startup and repeated status frames do not create duplicate notifications |
+| **E2E-10** | Notification Inbox | Open Notifications, mark one/all read, then clear read items | New notifications appear newest-first, unread count updates, and unread items remain until marked read or the dashboard session ends |
 
 ---
 

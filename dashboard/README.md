@@ -60,6 +60,7 @@ The **Dashboard** gives production supervisors and factory managers a live view 
 | **Production Rate** | `rate_ppm`, `last_hour` | Current speed in pieces/min and pieces produced in the last 60 minutes |
 | **Runtime & Downtime** | `runtime_s`, `downtime_s`, `stops` | Total active time, total stopped time, and number of stops |
 | **Daily Target Progress** | `target`, `target_pct` | Progress bar showing percentage toward the daily production target |
+| **Notifications Inbox** | Machine events and connection state | Queued pop-ups plus a session-only inbox with unread tracking for stop/recovery, target, shift, device, telemetry, and broker notifications |
 | **New Shift Button** | Publishes `new_shift` to `factory/line-a/cmd` | Resets shift counters remotely |
 | **Set Target Control** | Publishes `set_target` to `factory/line-a/cmd` | Updates the daily production target |
 
