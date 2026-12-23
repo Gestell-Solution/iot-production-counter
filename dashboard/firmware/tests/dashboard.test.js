@@ -67,3 +67,15 @@ test('notification inbox tracks read state, clears read items, and survives adap
   assert.equal(s.get().notifications.length, 100);
   assert.equal(s.get().notifications.at(-1).message, 'Notice 104');
 });
+test('auth and broker connection validators', () => {
+  assert.equal(d.validateBrokerUrl('ws://localhost:9001'), null);
+  assert.equal(d.validateBrokerUrl('wss://broker.example.com:8884/mqtt', 'https:'), null);
+  assert.ok(d.validateBrokerUrl('ws://localhost:9001', 'https:'));
+  assert.ok(d.validateBrokerUrl('http://localhost:9001'));
+  assert.equal(d.validateTopicPrefix('factory/line-a/'), null);
+  assert.ok(d.validateTopicPrefix('factory/+/telemetry'));
+  assert.ok(d.validateTopicPrefix(''));
+  assert.equal(d.isMqttAuthError({ code: 5 }), true);
+  assert.equal(d.isMqttAuthError(new Error('Connection refused: Not authorized')), true);
+  assert.equal(d.isMqttAuthError(new Error('ECONNREFUSED')), false);
+});

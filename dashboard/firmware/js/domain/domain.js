@@ -40,3 +40,22 @@ export function validateTarget(input) {
   const s = String(input).trim(), n = Number(s);
   return /^\d+$/.test(s) && n >= 1 && n <= 10_000_000 ? n : null;
 }
+export function validateBrokerUrl(url, pageProtocol = 'http:') {
+  const value = String(url ?? '').trim();
+  if (!/^wss?:\/\/[^\s]+$/i.test(value)) return 'Enter a valid ws:// or wss:// broker URL.';
+  if (pageProtocol === 'https:' && /^ws:\/\//i.test(value)) {
+    return 'This page is loaded over HTTPS, so the broker URL must use wss://.';
+  }
+  return null;
+}
+export function validateTopicPrefix(topic) {
+  const value = String(topic ?? '').trim().replace(/\/+$/, '');
+  if (!value || /[+#\s]/.test(value)) return 'Enter a single-line base topic without spaces, +, or #.';
+  return null;
+}
+export function isMqttAuthError(err) {
+  const code = Number(err?.code ?? err?.returnCode);
+  if (code === 4 || code === 5 || code === 134 || code === 135) return true;
+  const msg = String(err?.message ?? err ?? '');
+  return /not authorized|bad user ?name|bad password|authentication failed|credentials/i.test(msg);
+}

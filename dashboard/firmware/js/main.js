@@ -1,18 +1,79 @@
-import { parseTelemetry, parseEvent, parseStatus, validateTarget, formatCount } from './domain/domain.js';
+import {
+  parseTelemetry, parseEvent, parseStatus, validateTarget, formatCount,
+  validateBrokerUrl, validateTopicPrefix
+} from './domain/domain.js';
+import { DEPLOY_CONFIG } from './config.js';
 import { createStore, availability } from './state/store.js';
 import { createSimulator } from './adapters/simulatorAdapter.js';
 import { createMqtt } from './adapters/mqttAdapter.js';
 import { $, render, renderEvents, renderChart } from './ui/render.js';
 
-const DEFAULTS = { mode: 'sim', url: 'ws://localhost:9001', username: '', password: '', topic: 'factory/line-a' };
-const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
-let config = { ...DEFAULTS };
-try { config = { ...DEFAULTS, ...JSON.parse(read('spc.config')) }; } catch { /* keep defaults */ }
+const PREFS_KEY = 'spc.prefs';
+const SESSION_KEY = 'spc.session';
+const THEME_KEY = 'spc.theme';
+
+const DEFAULTS = {
+  mode: 'mqtt',
+  url: DEPLOY_CONFIG.brokerUrl,
+  username: '',
+  password: '',
+  topic: DEPLOY_CONFIG.baseTopic
+};
+
+const readStorage = (storage, key) => { try { return storage.getItem(key); } catch { return null; } };
+const writeStorage = (storage, key, val) => { try { storage.setItem(key, val); } catch { /* storage blocked */ } };
+const removeStorage = (storage, key) => { try { storage.removeItem(key); } catch { /* storage blocked */ } };
+
+function loadPrefs() {
+  try {
+    const parsed = JSON.parse(readStorage(localStorage, PREFS_KEY));
+    return {
+      url: parsed?.url || DEPLOY_CONFIG.brokerUrl,
+      topic: parsed?.topic || DEPLOY_CONFIG.baseTopic
+    };
+  } catch {
+    return { url: DEPLOY_CONFIG.brokerUrl, topic: DEPLOY_CONFIG.baseTopic };
+  }
+}
+
+function savePrefs(url, topic) {
+  writeStorage(localStorage, PREFS_KEY, JSON.stringify({ url, topic }));
+}
+
+function loadSavedSession() {
+  for (const storage of [sessionStorage, localStorage]) {
+    const raw = readStorage(storage, SESSION_KEY);
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && (parsed.mode === 'sim' || (parsed.mode === 'mqtt' && parsed.username))) {
+        return { ...DEFAULTS, ...parsed, remember: storage === localStorage };
+      }
+    } catch { /* ignore corrupted session */ }
+  }
+  return null;
+}
+
+function saveSession(session, remember) {
+  clearSession();
+  const target = remember ? localStorage : sessionStorage;
+  const { remember: _omit, ...payload } = session;
+  writeStorage(target, SESSION_KEY, JSON.stringify(payload));
+}
+
+function clearSession() {
+  removeStorage(sessionStorage, SESSION_KEY);
+  removeStorage(localStorage, SESSION_KEY);
+}
+
+let prefs = loadPrefs();
+let config = { ...DEFAULTS, ...prefs };
+let rememberSession = false;
 
 const store = createStore();
 let adapter, chartSeen, eventSeen, eventTotal = 0, chartPeriod = 0;
 let previousConnection = null, previousDeviceStatus = null, hasConnected = false, staleNotified = false;
+
 store.subscribe(s => {
   render(s);
   renderNotifications(s.notifications);
@@ -27,7 +88,7 @@ function showNextToast() {
   visibleToast = toastQueue.shift();
   const el = $('toast');
   el.dataset.tone = visibleToast.tone;
-  const headerBottom = document.querySelector('header').getBoundingClientRect().bottom;
+  const headerBottom = $('appShell').hidden ? 0 : document.querySelector('header').getBoundingClientRect().bottom;
   el.style.top = `${Math.max(12, headerBottom + 12)}px`;
   $('toastIcon').textContent = ({ success: '✓', warning: '!', danger: '×', info: 'i' })[visibleToast.tone] ?? 'i';
   $('toastTitle').textContent = ({ success: 'Success', warning: 'Attention', danger: 'Critical', info: 'Notification' })[visibleToast.tone] ?? 'Notification';
@@ -94,6 +155,7 @@ function renderNotifications(notifications) {
 }
 
 function checkAvailabilityNotifications() {
+  if ($('appShell').hidden) return;
   const s = store.get();
   if (!s.latest) return;
   const current = availability(s);
@@ -106,24 +168,87 @@ function checkAvailabilityNotifications() {
   }
 }
 
-function start() {
+function showLoginScreen(errorMessage = '') {
+  adapter?.disconnect();
+  adapter = null;
+  store.reset();
+  dismissToast();
+  $('appShell').hidden = true;
+  $('loginView').hidden = false;
+  $('loginUrl').value = prefs.url;
+  $('loginTopic').value = prefs.topic;
+  $('loginPass').value = '';
+  $('loginError').textContent = errorMessage;
+  setLoginBusy(false);
+  $('loginUser').focus();
+}
+
+function showDashboardShell() {
+  $('loginView').hidden = true;
+  $('appShell').hidden = false;
+  $('mode').textContent = config.mode === 'mqtt' ? 'Live MQTT' : 'Demo simulator';
+  $('currentUser').textContent = config.mode === 'mqtt' ? config.username : 'Demo';
+  renderChart(store.get().production, chartPeriod, store.get().history);
+}
+
+function setLoginBusy(busy) {
+  $('loginSubmit').disabled = busy;
+  $('loginDemo').disabled = busy;
+  $('loginSubmit').textContent = busy ? 'Signing in...' : 'Sign in';
+}
+
+function startSession(nextConfig, { fromLogin = false, remember = rememberSession } = {}) {
   adapter?.disconnect();
   store.reset();
+  chartSeen = undefined;
+  eventSeen = undefined;
+  eventTotal = 0;
   previousConnection = null;
   previousDeviceStatus = null;
   hasConnected = false;
   staleNotified = false;
-  let live = true; // ignore callbacks from a replaced adapter
+  config = { ...DEFAULTS, ...nextConfig };
+  rememberSession = remember;
+
+  let live = true;
+  let entered = config.mode === 'sim';
   const on = f => (...a) => { if (live) f(...a); };
   const frame = (parse, apply) => on((raw, at) => { const v = parse(raw, at); v ? apply(v) : store.addBadFrame(); });
+
+  if (entered) {
+    saveSession(config, rememberSession);
+    showDashboardShell();
+  }
+
   const cb = {
     onConnection: on(c => {
+      if (config.mode === 'mqtt' && c === 'connected' && !entered) {
+        entered = true;
+        savePrefs(config.url, config.topic);
+        saveSession(config, rememberSession);
+        setLoginBusy(false);
+        $('loginError').textContent = '';
+        showDashboardShell();
+      }
       if (hasConnected && previousConnection === 'connected' && c !== 'connected') notify('Broker connection lost', 'warning');
       else if (hasConnected && c === 'connected' && previousConnection !== 'connected') notify('Broker connection restored', 'success');
       previousConnection = c;
       if (c === 'connected') hasConnected = true;
       store.setConnection(c);
       checkAvailabilityNotifications();
+    }),
+    onAuthError: on(msg => {
+      live = false;
+      clearSession();
+      if (fromLogin || !entered) {
+        setLoginBusy(false);
+        $('appShell').hidden = true;
+        $('loginView').hidden = false;
+        $('loginError').textContent = msg;
+        if (/username or password/i.test(msg)) $('loginPass').focus();
+      } else {
+        showLoginScreen(msg);
+      }
     }),
     onStatus: frame(parseStatus, v => {
       if (previousDeviceStatus !== null && previousDeviceStatus !== v) {
@@ -135,7 +260,7 @@ function start() {
     }),
     onTelemetry: frame(parseTelemetry, v => {
       store.addTelemetry(v);
-      checkAvailabilityNotifications();
+      if (Date.now() - v.receivedAt <= 15000) checkAvailabilityNotifications();
     }),
     onEvent: frame(parseEvent, v => {
       eventTotal++;
@@ -153,11 +278,58 @@ function start() {
     }),
     onError: on(msg => toast(msg, 'warning'))
   };
+
   const inner = config.mode === 'mqtt' ? createMqtt(cb, config) : createSimulator(cb);
   adapter = { ...inner, disconnect() { live = false; inner.disconnect(); } };
-  $('mode').textContent = config.mode === 'mqtt' ? 'Live MQTT' : 'Demo simulator';
   adapter.connect();
 }
+
+// Login form & controls
+if (!DEPLOY_CONFIG.allowDemoMode) $('loginDemo').hidden = true;
+
+$('togglePass').onclick = () => {
+  const input = $('loginPass');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  $('togglePass').textContent = show ? 'Hide' : 'Show';
+  $('togglePass').setAttribute('aria-pressed', String(show));
+  $('togglePass').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+
+$('loginForm').onsubmit = e => {
+  e.preventDefault();
+  const username = $('loginUser').value.trim();
+  const password = $('loginPass').value;
+  const url = $('loginUrl').value.trim();
+  const topic = $('loginTopic').value.trim();
+  const remember = $('loginRemember').checked;
+
+  if (!username) { $('loginError').textContent = 'Enter your username.'; $('loginUser').focus(); return; }
+  if (!password) { $('loginError').textContent = 'Enter your password.'; $('loginPass').focus(); return; }
+
+  const urlErr = validateBrokerUrl(url, location.protocol);
+  if (urlErr) { $('loginAdvanced').open = true; $('loginError').textContent = urlErr; $('loginUrl').focus(); return; }
+
+  const topicErr = validateTopicPrefix(topic);
+  if (topicErr) { $('loginAdvanced').open = true; $('loginError').textContent = topicErr; $('loginTopic').focus(); return; }
+
+  $('loginError').textContent = '';
+  setLoginBusy(true);
+  startSession({ mode: 'mqtt', url, username, password, topic }, { fromLogin: true, remember });
+};
+
+$('loginDemo').onclick = () => {
+  $('loginError').textContent = '';
+  startSession({ mode: 'sim', url: prefs.url, username: '', password: '', topic: prefs.topic }, {
+    fromLogin: true,
+    remember: $('loginRemember').checked
+  });
+};
+
+$('logout').onclick = () => {
+  clearSession();
+  showLoginScreen('');
+};
 
 let sending = false;
 async function send(dialog, cmd, done) {
@@ -194,28 +366,65 @@ $('targetForm').onsubmit = e => {
 };
 
 const form = $('settingsForm');
-const fill = c => { for (const k in DEFAULTS) form.elements[k].value = c[k]; };
-$('settings').onclick = () => { fill(config); $('settingsDialog').showModal(); };
-$('defaults').onclick = () => fill(DEFAULTS);
+const syncSettingsMode = () => {
+  $('settingsMqttFields').hidden = form.elements.mode.value !== 'mqtt';
+};
+const fillSettings = c => {
+  for (const k in DEFAULTS) form.elements[k].value = c[k] ?? '';
+  syncSettingsMode();
+};
+form.elements.mode.onchange = syncSettingsMode;
+if (!DEPLOY_CONFIG.allowDemoMode) {
+  const simOpt = form.elements.mode.querySelector('option[value="sim"]');
+  if (simOpt) simOpt.remove();
+}
+$('settings').onclick = () => {
+  $('settingsError').textContent = '';
+  fillSettings(config);
+  $('settingsDialog').showModal();
+};
+$('defaults').onclick = () => fillSettings({ ...DEFAULTS, username: config.username, password: config.password });
 form.onsubmit = e => {
   e.preventDefault();
   const next = Object.fromEntries(new FormData(form));
-  if (next.mode === 'mqtt' && (!/^wss?:\/\/.+/.test(next.url) || !next.topic.trim() || /[+#]/.test(next.topic))) {
-    $('settingsError').textContent = 'Use a ws:// or wss:// URL and a single-line topic without + or #.'; return;
+  if (next.mode === 'mqtt') {
+    if (!next.username.trim()) { $('settingsError').textContent = 'Enter your MQTT username.'; return; }
+    if (!next.password) { $('settingsError').textContent = 'Enter your MQTT password.'; return; }
+    const urlErr = validateBrokerUrl(next.url, location.protocol);
+    if (urlErr) { $('settingsError').textContent = urlErr; return; }
+    const topicErr = validateTopicPrefix(next.topic);
+    if (topicErr) { $('settingsError').textContent = topicErr; return; }
+    next.url = next.url.trim();
+    next.topic = next.topic.trim().replace(/\/+$/, '');
+    next.username = next.username.trim();
+    savePrefs(next.url, next.topic);
+    prefs = loadPrefs();
   }
   $('settingsError').textContent = '';
-  config = next; write('spc.config', JSON.stringify(config));
-  $('settingsDialog').close(); start();
+  $('settingsDialog').close();
+  startSession(next, { fromLogin: false, remember: rememberSession });
 };
+
 document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 $('dismissToast').onclick = dismissToast;
 $('notifications').onclick = () => $('notificationsDialog').showModal();
 $('markAllRead').onclick = () => store.markAllNotificationsRead();
 $('clearReadNotifications').onclick = () => store.clearReadNotifications();
 
-const theme = t => { document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; };
-theme(read('spc.theme') === 'light' ? 'light' : 'dark');
-$('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; theme(t); write('spc.theme', t); };
+const applyTheme = t => {
+  document.documentElement.dataset.theme = t;
+  const label = t === 'dark' ? 'Light mode' : 'Dark mode';
+  $('theme').textContent = label;
+  $('loginTheme').textContent = label;
+};
+applyTheme(readStorage(localStorage, THEME_KEY) === 'light' ? 'light' : 'dark');
+const toggleTheme = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  writeStorage(localStorage, THEME_KEY, next);
+};
+$('theme').onclick = toggleTheme;
+$('loginTheme').onclick = toggleTheme;
 
 const selectChartPeriod = period => {
   chartPeriod = (period + 3) % 3;
@@ -237,6 +446,27 @@ $('chart').addEventListener('pointerup', e => {
   if (Math.abs(delta) > 45) selectChartPeriod(chartPeriod + (delta < 0 ? 1 : -1));
 });
 $('chart').addEventListener('pointercancel', () => { swipeStart = undefined; });
-addEventListener('resize', () => renderChart(store.get().production, chartPeriod, store.get().history));
-setInterval(() => { render(store.get()); checkAvailabilityNotifications(); }, 1000);
-start();
+addEventListener('resize', () => {
+  if (!$('appShell').hidden) renderChart(store.get().production, chartPeriod, store.get().history);
+});
+setInterval(() => {
+  if ($('appShell').hidden) return;
+  render(store.get());
+  checkAvailabilityNotifications();
+}, 1000);
+
+// Initial boot: resume saved session or show Login screen
+const saved = loadSavedSession();
+if (saved) {
+  rememberSession = saved.remember;
+  if (saved.mode === 'mqtt') {
+    $('loginUser').value = saved.username;
+    $('loginUrl').value = saved.url;
+    $('loginTopic').value = saved.topic;
+    $('loginRemember').checked = saved.remember;
+    setLoginBusy(true);
+  }
+  startSession(saved, { fromLogin: true, remember: saved.remember });
+} else {
+  showLoginScreen('');
+}

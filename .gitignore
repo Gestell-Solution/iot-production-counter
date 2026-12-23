@@ -8,6 +8,9 @@ config.h
 *.key
 mosquitto.passwd
 
+# Private local Mosquitto Docker server (kept strictly on owner's machine)
+/mosquitto/
+
 # Arduino / PlatformIO build output
 build/
 .pio/

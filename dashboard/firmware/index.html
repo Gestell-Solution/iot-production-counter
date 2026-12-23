@@ -8,54 +8,112 @@
 <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
-<header>
-  <i class="mark" role="img" aria-label="Gestell"></i>
-  <div><h1>Smart Production Counter</h1><p>Gestell · Line <span id="line"></span></p></div>
-  <div class="tools">
-    <span class="chip" id="mode"></span><span class="chip">Broker <b id="broker"></b></span><span class="chip">Device <b id="device"></b></span>
-    <button id="notifications" class="notification-button" type="button" aria-label="Notifications" title="Notifications" aria-haspopup="dialog" aria-controls="notificationsDialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"></path>
-        <path d="M10 20a2 2 0 0 0 4 0M3 5 2 4m19 1 1-1"></path>
-      </svg>
-      <span id="notificationCount" class="notification-count" hidden></span>
-    </button>
-    <button id="theme"></button><button id="settings">Settings</button>
+<div id="fileBanner" class="top-alert" role="alert" hidden></div>
+
+<section id="loginView" class="login-screen" aria-labelledby="loginTitle">
+  <div class="login-topbar">
+    <button id="loginTheme" type="button" aria-label="Toggle color theme">Light mode</button>
   </div>
-</header>
-<div id="banner" role="alert" hidden></div>
-<main>
-  <section class="status">
-    <i class="lamp"></i><div><strong id="state" role="status"></strong><p id="age"></p></div>
-    <div class="actions"><button id="setTarget">Set target</button><button id="newShift" class="primary">New shift</button></div>
-  </section>
-  <section class="kpi"><h2>Shift count</h2><output id="shift_count"></output><p>Today <b id="today_count"></b> · Lifetime <b id="total_count"></b></p></section>
-  <section class="kpi"><h2>Production rate</h2><div><output id="rate"></output> <small>pcs/min</small></div><p><b id="last_hour"></b> pieces in the last hour</p></section>
-  <section class="kpi"><h2>Runtime</h2><output id="runtime"></output><p id="active"></p></section>
-  <section class="kpi"><h2>Downtime</h2><output id="downtime"></output><p><b id="stops"></b> stops this shift</p></section>
-  <section class="target" id="targetCard"><h2>Daily target</h2>
-    <div id="ring"><b id="pct"></b></div>
-    <output id="ratio"></output><p><b id="remaining"></b> pieces remaining</p></section>
-  <section class="trend" aria-labelledby="chartTitle">
-    <div class="trend-header"><h2 id="chartTitle">Production per hour</h2>
-      <div class="chart-controls">
-        <button id="chartPrev" type="button" aria-label="Previous chart period">‹</button>
-        <div class="chart-periods" aria-label="Production chart period">
-          <button type="button" class="chart-period" data-period="0" aria-pressed="true">Hourly</button>
-          <button type="button" class="chart-period" data-period="1" aria-pressed="false">Daily</button>
-          <button type="button" class="chart-period" data-period="2" aria-pressed="false">Weekly</button>
-        </div>
-        <button id="chartNext" type="button" aria-label="Next chart period">›</button>
-      </div>
+  <div class="login-card">
+    <div class="login-brand">
+      <i class="logo-full" role="img" aria-label="Gestell"></i>
+      <h1 id="loginTitle">Smart Production Counter</h1>
+      <p>Sign in with your MQTT credentials to monitor the line.</p>
     </div>
-    <svg id="chart" role="img" aria-label="Hourly production over the last 24 hours"></svg>
-    <p class="chart-note">History accumulates while this dashboard session is open. Reloading clears it.</p>
-  </section>
-  <section class="line"><h2>Machine state, last 30 minutes</h2><div id="timeline"></div>
-    <p class="legend"><span class="RUNNING">Running</span><span class="STOPPED">Stopped</span><span class="WAITING">Waiting</span></p></section>
-  <section class="feed"><h2>Events</h2><ol id="events" tabindex="0" aria-label="Recent events"></ol></section>
-</main>
-<footer id="bad"></footer>
+
+    <form id="loginForm" novalidate>
+      <label for="loginUser">Username
+        <input id="loginUser" name="username" autocomplete="username" placeholder="e.g. dash-supervisor" required>
+      </label>
+
+      <label for="loginPass">Password
+        <div class="password-field">
+          <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Enter your MQTT password" required>
+          <button id="togglePass" type="button" class="ghost-btn" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+      </label>
+
+      <label class="checkbox-row" for="loginRemember">
+        <input id="loginRemember" name="remember" type="checkbox">
+        <span>Keep me signed in on this browser</span>
+      </label>
+
+      <details id="loginAdvanced" class="login-advanced">
+        <summary>Broker &amp; line settings</summary>
+        <label for="loginUrl">Broker WebSocket URL
+          <input id="loginUrl" name="url" placeholder="ws://localhost:9001">
+        </label>
+        <label for="loginTopic">Base topic
+          <input id="loginTopic" name="topic" placeholder="factory/line-a">
+        </label>
+      </details>
+
+      <p class="error" id="loginError" role="alert"></p>
+
+      <div class="login-actions">
+        <button id="loginSubmit" type="submit" class="primary">Sign in</button>
+        <button id="loginDemo" type="button">Open Demo Simulator</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<div id="appShell" hidden>
+  <header>
+    <i class="mark" role="img" aria-label="Gestell"></i>
+    <div><h1>Smart Production Counter</h1><p>Gestell · Line <span id="line"></span></p></div>
+    <div class="tools">
+      <span class="chip" id="mode"></span>
+      <span class="chip">User <b id="currentUser">--</b></span>
+      <span class="chip">Broker <b id="broker"></b></span>
+      <span class="chip">Device <b id="device"></b></span>
+      <button id="notifications" class="notification-button" type="button" aria-label="Notifications" title="Notifications" aria-haspopup="dialog" aria-controls="notificationsDialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"></path>
+          <path d="M10 20a2 2 0 0 0 4 0M3 5 2 4m19 1 1-1"></path>
+        </svg>
+        <span id="notificationCount" class="notification-count" hidden></span>
+      </button>
+      <button id="theme" type="button"></button>
+      <button id="settings" type="button">Settings</button>
+      <button id="logout" type="button" class="logout-btn">Logout</button>
+    </div>
+  </header>
+  <div id="banner" class="top-alert" role="alert" hidden></div>
+  <main>
+    <section class="status">
+      <i class="lamp"></i><div><strong id="state" role="status"></strong><p id="age"></p></div>
+      <div class="actions"><button id="setTarget" type="button">Set target</button><button id="newShift" type="button" class="primary">New shift</button></div>
+    </section>
+    <section class="kpi"><h2>Shift count</h2><output id="shift_count"></output><p>Today <b id="today_count"></b> · Lifetime <b id="total_count"></b></p></section>
+    <section class="kpi"><h2>Production rate</h2><div><output id="rate"></output> <small>pcs/min</small></div><p><b id="last_hour"></b> pieces in the last hour</p></section>
+    <section class="kpi"><h2>Runtime</h2><output id="runtime"></output><p id="active"></p></section>
+    <section class="kpi"><h2>Downtime</h2><output id="downtime"></output><p><b id="stops"></b> stops this shift</p></section>
+    <section class="target" id="targetCard"><h2>Daily target</h2>
+      <div id="ring"><b id="pct"></b></div>
+      <output id="ratio"></output><p><b id="remaining"></b> pieces remaining</p></section>
+    <section class="trend" aria-labelledby="chartTitle">
+      <div class="trend-header"><h2 id="chartTitle">Production per hour</h2>
+        <div class="chart-controls">
+          <button id="chartPrev" type="button" aria-label="Previous chart period">‹</button>
+          <div class="chart-periods" aria-label="Production chart period">
+            <button type="button" class="chart-period" data-period="0" aria-pressed="true">Hourly</button>
+            <button type="button" class="chart-period" data-period="1" aria-pressed="false">Daily</button>
+            <button type="button" class="chart-period" data-period="2" aria-pressed="false">Weekly</button>
+          </div>
+          <button id="chartNext" type="button" aria-label="Next chart period">›</button>
+        </div>
+      </div>
+      <svg id="chart" role="img" aria-label="Hourly production over the last 24 hours"></svg>
+      <p class="chart-note">History accumulates while this dashboard session is open. Reloading clears it.</p>
+    </section>
+    <section class="line"><h2>Machine state, last 30 minutes</h2><div id="timeline"></div>
+      <p class="legend"><span class="RUNNING">Running</span><span class="STOPPED">Stopped</span><span class="WAITING">Waiting</span></p></section>
+    <section class="feed"><h2>Events</h2><ol id="events" tabindex="0" aria-label="Recent events"></ol></section>
+  </main>
+  <footer id="bad"></footer>
+</div>
+
 <div id="toast" role="group" aria-label="Notification" hidden>
   <span id="toastIcon" class="toast-icon" aria-hidden="true"></span>
   <div class="toast-copy"><strong id="toastTitle"></strong><span id="toastMessage"></span></div>
@@ -73,25 +131,27 @@
 
 <dialog id="shiftDialog">
   <h2>New shift</h2><p id="shiftText"></p><p class="error" id="shiftWarn"></p>
-  <menu><button data-close>Cancel</button><button id="confirmShift" class="primary">Confirm new shift</button></menu>
+  <menu><button type="button" data-close>Cancel</button><button id="confirmShift" type="button" class="primary">Confirm new shift</button></menu>
 </dialog>
 <dialog id="targetDialog">
   <form id="targetForm" novalidate><h2>Set daily target</h2>
     <label>Pieces per day<input id="targetInput" inputmode="numeric" autocomplete="off"></label>
     <p class="error" id="targetError"></p>
-    <menu><button type="button" data-close>Cancel</button><button class="primary">Save target</button></menu></form>
+    <menu><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save target</button></menu></form>
 </dialog>
 <dialog id="settingsDialog">
   <form id="settingsForm" novalidate><h2>Connection settings</h2>
-    <label>Mode<select name="mode"><option value="sim">Demo simulator</option><option value="mqtt">MQTT WebSocket</option></select></label>
-    <label>Broker WebSocket URL<input name="url"></label>
-    <label>Username (optional)<input name="username" autocomplete="off"></label>
-    <label>Password (optional, saved in this browser)<input name="password" type="password" autocomplete="off"></label>
-    <label>Base topic<input name="topic"></label>
+    <label>Mode<select name="mode"><option value="mqtt">MQTT WebSocket</option><option value="sim">Demo simulator</option></select></label>
+    <div id="settingsMqttFields">
+      <label>Broker WebSocket URL<input name="url"></label>
+      <label>Username<input name="username" autocomplete="username"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password"></label>
+      <label>Base topic<input name="topic"></label>
+    </div>
     <p class="error" id="settingsError"></p>
-    <menu><button type="button" id="defaults">Reset to defaults</button><button type="button" data-close>Cancel</button><button class="primary">Save and reconnect</button></menu></form>
+    <menu><button type="button" id="defaults">Reset to defaults</button><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save and reconnect</button></menu></form>
 </dialog>
-<script>if (location.protocol === "file:") { const b = document.getElementById("banner"); b.textContent = "This page cannot run from a file. Start it with start.bat (Windows) or: python3 -m http.server 8000, then open http://localhost:8000"; b.hidden = false; }</script>
+<script>if (location.protocol === "file:") { const b = document.getElementById("fileBanner"); b.textContent = "This page cannot run from a file. Start it with start.bat (Windows) or: python3 -m http.server 8000, then open http://localhost:8000"; b.hidden = false; }</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

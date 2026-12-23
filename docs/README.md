@@ -20,6 +20,8 @@
 | :--- | :--- | :--- |
 | [architecture.md](./architecture.md) | End-to-end data flow, machine states (`WAITING`, `RUNNING`, `STOPPED`), and metric formulas | Engineers & Architects |
 | [mqtt-topics.md](./mqtt-topics.md) | MQTT topics (`telemetry`, `event`, `status`, `cmd`), JSON fields, and security notes | Firmware & Dashboard Devs |
+| [hivemq-cloud-setup.md](./hivemq-cloud-setup.md) | Shared HiveMQ Cloud broker (`wss://`), team topic isolation, and domain dashboard upload | Team, Firmware & Dashboard Devs |
+| [mosquitto-setup.md](./mosquitto-setup.md) | Self-hosted Mosquitto installation, WebSocket `9001` listener, passwords/ACL, and CLI testing | Local Factory LAN Deployments |
 | [testing-plan.md](./testing-plan.md) | 9 bench functional tests and the 500-piece field accuracy test | QA & Field Engineers |
 | [installation-safety.md](./installation-safety.md) | Electrical isolation rules (12–24 V optocoupler), shielding, and cabinet safety | Electricians & Installers |
 | [user-guide.md](./user-guide.md) | Operator guide for the OLED layout, LED/buzzer patterns, and shift reset | Machine Operators |

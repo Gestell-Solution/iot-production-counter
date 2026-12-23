@@ -53,7 +53,7 @@
 | `new_shift` | Reset shift counters |
 | `set_target` | Change the daily target |
 
-> 🔒 For real use, disable anonymous access on the broker and set a username and password.
+> 🔒 For real use, disable anonymous access on the broker and set a username and password. See [HiveMQ Cloud + Domain Hosting Setup Guide](./hivemq-cloud-setup.md) (shared team/demo broker) or [Mosquitto Broker Setup & Operations Guide](./mosquitto-setup.md) (self-hosted local LAN).
 
 ---
 

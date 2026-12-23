@@ -18,7 +18,26 @@ button,input,select{font:inherit;font-weight:550;color:inherit;background:var(--
 button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}
 .primary{background:var(--accent);border-color:var(--accent);color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#banner{max-width:1560px;margin:16px auto 0;background:var(--wait);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:8px}
+#banner,.top-alert{max-width:1560px;margin:16px auto 0;background:var(--wait);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:8px}
+.login-screen{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;position:relative}
+.login-topbar{position:fixed;top:16px;right:20px;z-index:2}
+.login-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 26px;box-shadow:0 20px 50px #0004}
+.login-brand{text-align:center;margin-bottom:20px}
+.logo-full{display:block;width:132px;height:68px;margin:0 auto 14px;background:var(--text);mask:url(../assets/gestell-logo.png) center/contain no-repeat;-webkit-mask:url(../assets/gestell-logo.png) center/contain no-repeat}
+.login-brand h1{font-size:20px;margin-bottom:4px}
+.login-brand p{color:var(--muted);font-size:13px}
+.password-field{display:flex;gap:8px;align-items:center;margin-top:4px}
+.password-field input{margin-top:0;flex:1;min-width:0}
+.ghost-btn{padding:9px 12px;background:var(--bg);flex:none}
+.checkbox-row{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:13px;cursor:pointer}
+.checkbox-row input{width:16px;height:16px;margin:0;padding:0;accent-color:var(--accent);flex:none}
+.login-advanced{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
+.login-advanced summary{cursor:pointer;color:var(--muted);font-weight:550;font-size:13px}
+.login-advanced[open] summary{color:var(--text);margin-bottom:6px}
+.login-actions{display:grid;gap:10px;margin-top:18px}
+.login-actions button{width:100%}
+.logout-btn{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));color:var(--bad)}
+.logout-btn:hover:not(:disabled){border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
 main{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:20px;max-width:1600px;margin:auto}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
 h2{font-size:13px;font-weight:550;margin-bottom:12px}
