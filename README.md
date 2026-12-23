@@ -141,7 +141,8 @@ See [hardware/README.md](./hardware/README.md) for full enclosure, machine insta
 
 ### 2) Web Dashboard ([dashboard/README.md](./dashboard/README.md))
 
-- Planned live monitor for count, rate, state, downtime, target progress, and remote `new_shift` / `set_target` commands.
+- Implemented zero-build HTML/CSS/JS live monitor (`dashboard/firmware/`) with MQTT Login/Logout, Demo Simulator, production charts, notifications, and automated GitHub Pages deployment.
+- Full Team Study Guides: [English](./docs/dashboard-mqtt-guide.md) · [العربية](./docs/dashboard-mqtt-guide.ar.md).
 
 ### 3) MQTT Broker ([docs/mqtt-topics.md](./docs/mqtt-topics.md))
 
@@ -208,6 +209,7 @@ iot-production-counter/
 
 - **Documentation Index:** [docs/README.md](./docs/README.md)
 - **System Architecture:** [docs/architecture.md](./docs/architecture.md)
+- **Dashboard & MQTT Complete Guide:** [English](./docs/dashboard-mqtt-guide.md) · [العربية](./docs/dashboard-mqtt-guide.ar.md)
 - **MQTT Topics & Payloads:** [docs/mqtt-topics.md](./docs/mqtt-topics.md)
 - **Hardware & PCB:** [hardware/README.md](./hardware/README.md) · [hardware/wiring.md](./hardware/wiring.md) · [hardware/bill-of-materials.md](./hardware/bill-of-materials.md)
 - **Testing Plan:** [docs/testing-plan.md](./docs/testing-plan.md)

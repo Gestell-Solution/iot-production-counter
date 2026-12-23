@@ -17,13 +17,10 @@ The production chart has hourly, daily, and weekly views. Its history is collect
 
 ## Real broker
 
-### Option 1 — Shared Cloud Broker (HiveMQ Cloud Free + Domain Hosting)
-Recommended for multi-developer teams and `https://` hosted dashboards (zero local broker installation):
-- Open Settings, pick **MQTT WebSocket**, and enter:
-  - **Broker WebSocket URL:** `wss://<cluster-url>:8884/mqtt`
-  - **Username / Password:** from HiveMQ Cloud Access Management
-  - **Base topic:** `factory/line-a` (or `factory/dev-<name>` for isolated testing)
-- Full setup & hosting upload guide: [../../docs/hivemq-cloud-setup.md](../../docs/hivemq-cloud-setup.md).
+### Option 1 — Isolated Docker Mosquitto + Permanent Tailscale Funnel (Current Team/Demo Setup)
+- Full step-by-step architecture, Docker isolation, Tailscale Funnel (`wss://`), and GitHub Pages CI/CD guide:
+  - English: [../../docs/dashboard-mqtt-guide.md](../../docs/dashboard-mqtt-guide.md)
+  - العربية: [../../docs/dashboard-mqtt-guide.ar.md](../../docs/dashboard-mqtt-guide.ar.md)
 
 ### Option 2 — Local Factory LAN (Mosquitto)
 Mosquitto needs both TCP (`1883` for ESP32) and WebSocket (`9001` for the browser):

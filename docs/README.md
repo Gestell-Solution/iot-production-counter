@@ -20,7 +20,8 @@
 | :--- | :--- | :--- |
 | [architecture.md](./architecture.md) | End-to-end data flow, machine states (`WAITING`, `RUNNING`, `STOPPED`), and metric formulas | Engineers & Architects |
 | [mqtt-topics.md](./mqtt-topics.md) | MQTT topics (`telemetry`, `event`, `status`, `cmd`), JSON fields, and security notes | Firmware & Dashboard Devs |
-| [hivemq-cloud-setup.md](./hivemq-cloud-setup.md) | Shared HiveMQ Cloud broker (`wss://`), team topic isolation, and domain dashboard upload | Team, Firmware & Dashboard Devs |
+| [dashboard-mqtt-guide.md](./dashboard-mqtt-guide.md) | Complete English study guide: Dashboard, Auth, Docker Mosquitto, Tailscale Funnel (`wss://`), and GitHub Pages CI/CD | All Developers (Study & Reference) |
+| [dashboard-mqtt-guide.ar.md](./dashboard-mqtt-guide.ar.md) | الدليل الشامل بالعربية: شرح الداشبورد، عزل Docker Mosquitto، Tailscale Funnel، والنشر على GitHub Pages | كل المطورين (للمذاكرة والمرجع) |
 | [mosquitto-setup.md](./mosquitto-setup.md) | Self-hosted Mosquitto installation, WebSocket `9001` listener, passwords/ACL, and CLI testing | Local Factory LAN Deployments |
 | [testing-plan.md](./testing-plan.md) | 9 bench functional tests and the 500-piece field accuracy test | QA & Field Engineers |
 | [installation-safety.md](./installation-safety.md) | Electrical isolation rules (12–24 V optocoupler), shielding, and cabinet safety | Electricians & Installers |

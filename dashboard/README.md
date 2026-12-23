@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Status](https://img.shields.io/badge/Status-Planned-blue)
+![Status](https://img.shields.io/badge/Status-Active-green)
 ![Protocol](https://img.shields.io/badge/Protocol-MQTT%20%7C%20HTTP-green)
 ![License](https://img.shields.io/badge/License-Gestell-orange)
 
@@ -34,7 +34,8 @@ The **Dashboard** gives production supervisors and factory managers a live view 
 
 ## 📌 Current Status
 
-- **Implementation:** Planned (requirements specifications defined in [`docs/`](./docs/); web application source code to be built next).
+- **Implementation:** Implemented in [`firmware/`](./firmware/) (zero-build HTML/CSS/ES Modules with MQTT login/logout, Demo Simulator, notifications, and unit tests) and deployed via GitHub Pages.
+- **Complete Team Study Guides:** [English Guide](../docs/dashboard-mqtt-guide.md) · [الدليل العربي](../docs/dashboard-mqtt-guide.ar.md)
 - **Contract Defined:** Topics, telemetry fields, and remote commands are specified in [../docs/mqtt-topics.md](../docs/mqtt-topics.md) and [docs/REQ-03-DATA-CONTRACT.md](./docs/REQ-03-DATA-CONTRACT.md).
 
 ---
